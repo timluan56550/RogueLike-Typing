@@ -25,7 +25,17 @@ overflow: hidden;
     align-items: center;
 }
 
-
+#typing-display.blinking{
+animation: blinking 5s ease-in-out infinite;
+}
+@keyframes blinking{
+    0%, 100%{
+        opacity: 1;
+    }
+    40%,60%{
+        opacity: 0;
+    }
+}
 /* Boss modes */
 
 #game-box.boss-mode{

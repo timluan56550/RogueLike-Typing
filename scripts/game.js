@@ -1,4 +1,4 @@
-let round=0;
+let round=4;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -9,7 +9,7 @@ const bossModifier=[
         title:"FASTER CLOCK",
         stackable: true,
         coins: 2,
-        timeScale: 0.75,
+        timeScale: 0.8,
         effect:()=>{ }
     },
     {
@@ -59,6 +59,8 @@ class bossStuff{
         this.lastFrame=null;
 
         this.gameBox=document.getElementById("game-box")
+        this.typingDisplay=document.getElementById("typing-display")
+
         this.roundStuff=document.getElementById("round-stuff")
         this.roundLabel=document.getElementById("round-label")
         this.typeDisplay=document.getElementById("round-type")
@@ -96,6 +98,8 @@ checkRound(currentRound, charCount=60){
         this.typeDisplay.innerText=""
         this.timerCircle.classList.remove("boss-timer", "urgent")
         this.timerCount.innerText=""
+        this.typingDisplay.classList.remove("blinking")
+
         return false
     }
     //every 5 rounds
@@ -151,12 +155,18 @@ checkRound(currentRound, charCount=60){
         if(this.isRunning||!this.isBoss)return;
         this.lastFrame=null;
         this.isRunning=true;
+        if(this.hasModifier("blinking")){
+            this.typingDisplay.classList.add("blinking")
+        }
+
     requestAnimationFrame(this.loop)
 
     }
     stop(){
         this.isRunning=false
         this.lastFrame=null;
+        this.typingDisplay.classList.remove("blinking")
+
     }
     loop(time){
         if(!this.isRunning)return;
@@ -177,7 +187,7 @@ requestAnimationFrame(this.loop)
     updateTimeLimit(charCount, bossround=round){
         if(!this.isBoss)return;
         const boss=Math.max(1, Math.floor(bossround/5))
-        const tier=Math.pow(0.92, boss-1)
+        const tier=Math.pow(0.85, boss-1)
         let combinedTime=tier
         this.activeModifiers.forEach(modifier=>{
         if(modifier.timeScale){
@@ -364,7 +374,7 @@ this.popupTimeout=null;
         const scale=Math.floor((Math.max(1, round)-1))
 
         // this.tickDamage= this.baseTickDamage+scale;
-        this.tick=5000*Math.pow(0.84, scale)
+        this.tick=5000*Math.pow(0.8, scale)
         this.mistypeDamage= this.baseMistypeDamage+scale
     }
 
