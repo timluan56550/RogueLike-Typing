@@ -1,4 +1,4 @@
-let round=0;
+let round=4;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -29,7 +29,12 @@ const bossModifier=[
         title:"2X DAMAGE",
         effect:()=>{playerHealth.mistypeDamage*=2}
     },
+    {
+        id:"Blinking",
 
+        title:"x    ",
+        effect:()=>{}
+    },  
 ]
 
 class bossStuff{
@@ -238,7 +243,7 @@ constructor(){
 
 
 class healthStuff{
-    constructor(maxHP=100, tick=6000){
+    constructor(maxHP=100, tick=5000){
         this.hp=maxHP
         this.maxHP=maxHP
         this.tick=tick
@@ -273,12 +278,12 @@ this.popupTimeout=null;
 
         if(!silent){
         this.damageCountDisplay.innerText="-"+amount;
-        this.damageCountDisplay.classList.remove("damage-popup")
+        this.damageCountDisplay.classList.remove("damage-popup");
         this.hpDisplay.classList.remove("hp-hit")
-        void this.hpDisplay.offsetHeight
+        void this.hpDisplay.offsetHeight;
         void this.damageCountDisplay.offsetHeight;
         this.damageCountDisplay.classList.add('damage-popup')
-        this.hpDisplay.classList.add("hp-hit")
+        this.hpDisplay.classList.add("hp-hit");
 
         clearTimeout(this.popupTimeout)
         this.popupTimeout=setTimeout(() => {
@@ -294,11 +299,13 @@ this.popupTimeout=null;
         this.updateUI()
     }
     configRound(round){
-        const scale=Math.floor((Math.max(1, round)-1)/2)
+        const scale=Math.floor((Math.max(1, round)-1))
 
-        this.tickDamage= this.baseTickDamage+scale;
+        // this.tickDamage= this.baseTickDamage+scale;
+        this.tick=5000-500*scale
         this.mistypeDamage= this.baseMistypeDamage+scale*2
     }
+
     loop(time){
         if(!this.isRunning)return;
         if(!this.lastFrame){
@@ -316,6 +323,8 @@ this.popupTimeout=null;
         this.damageProgressDisplay.style.strokeDashoffset=100-(progress*100)
 requestAnimationFrame(this.loop)
     }
+
+
     start(){
         if(this.isRunning)return;
         this.lastFrame=null;
@@ -567,6 +576,6 @@ function updateRoundUI(){
     countDisplay.innerText=round;
 
 }
-const playerHealth=new healthStuff(200, 6000)
+const playerHealth=new healthStuff(200, 5000)
 const playerCoins=new coinStuff()
 const playerBoss=new bossStuff()
