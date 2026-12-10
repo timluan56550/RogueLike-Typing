@@ -26,35 +26,70 @@ const wordBank=[
   "foot", "yet", "busy", "test", "record", "boat", "common", "gold", "possible", "plane", "age", "dry", "wonder", "laugh", "thousand", "ago", "ran", "check", "game",
   "shape", "yes", "hot", "miss", "brought", "heat", "snow", "bed", "bring", "sit", "perhaps", "fill", "east", "weight", "language", "among"
 ]
-const punctuationBank=[
+const easyPunctuation=[
   (word)=>word+",",
+  (word)=>word+".",
+  (word)=>word+"?",
+  (word)=>word.charAt(0).toUpperCase()+word.slice(1)
+  // (word)=>word+`"${w}"`,
+  // (word)=>word+"-"+wordBank[Math.floor(Math.random()*wordBank.length)],
+  // (word)=>word+Math.floor(Math.random()*1000),
+
+]
+const transitionWords=[
+  "However", "Therefore", "Furthermore", "Meanwhile", "Consequently", "Conversely",
+  "Additionally", "Nevertheless", "Subsequently", "Specifically", "Similarly", "Instead", "Finally"
+]
+const mediumPunctuation=[
   (word)=>word+";",
   (word)=>word+":",
   (word)=>word+"!",
-  (word)=>word+"?",
-  (word)=>word+`"${w}"`,
+  (word)=>`"${word}"`
+  // (word)=>word+`"${w}"`,
+  // (word)=>word+"-"+wordBank[Math.floor(Math.random()*wordBank.length)],
+  // (word)=>word+Math.floor(Math.random()*1000),
+
+]
+const hardPunctuation=[
+  // (word)=>word+",",
+  // (word)=>word+".",
+  // (word)=>word+"?",
+  (word)=>word.charAt(0).toUpperCase()+word.slice(1),
+(word)=>`${word}; ${transitionWords[Math.floor(Math.random()*transitionWords.length)]},`,
+(word)=>`${word}. ${transitionWords[Math.floor(Math.random()*transitionWords.length)]},`,
+
+  // (word)=>word+`"${w}"`,
   (word)=>word+"-"+wordBank[Math.floor(Math.random()*wordBank.length)],
-  (word)=>word+Math.floor(Math.random()*1000),
+  (word)=>word+Math.floor(Math.random()*1000)
 
 ]
 const wordCount=25;
 
 function randomWordPhrase(){
-    const punctuationStacks=(typeof playerBoss!=="undefined" && playerBoss.activeModifiers)?
-    playerBoss.activeModifiers.filter(modifier=>modifier.id==="morePunctuation").length:0
+    const punctuationStacks=playerBoss.activeModifiers.filter(modifier=>modifier.id==="morePunctuation").length
     const symbolChance= Math.min(0.75, punctuationStacks*0.25)
 
-    let wordPhrase=[];
+  let activePunc=[...easyPunctuation]
+  if(punctuationStacks>=2){
+    activePunc.push(...mediumPunctuation)
+  }
+  if(punctuationStacks>=3){
+    activePunc.push(...hardPunctuation)
+  }
+  let wordPhrase=[];
     for(let x=0; x<wordCount; x++){
         let word=wordBank[Math.floor(Math.random()*wordBank.length)]
-        if(symbolChance>0&&Math.random()<symbolChance){
-          const pattern= punctuationBank[Math.floor(Math.random()*punctuationBank.length)]
+
+
+        if(x<wordCount-1&&symbolChance>0&&Math.random()<symbolChance){
+          const pattern=activePunc[Math.floor(Math.random()*activePunc.length)]
         word=pattern(word)
         }
         wordPhrase.push(word)
       }
     const phrase=wordPhrase.join(" ")
-    return phrase.charAt(0).toUpperCase()+phrase.slice(1)+"."
+    formatted= phrase.charAt(0).toUpperCase()+phrase.slice(1)
+    return formatted.endsWith(".")? formatted: formatted+"."
 }
 
 

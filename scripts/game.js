@@ -7,6 +7,7 @@ const bossModifier=[
     {
         id:"fasterClock",
         title:"FASTER CLOCK",
+        stackable: true,
         timeScale: 0.75,
         effect:()=>{ }
     },
@@ -14,25 +15,30 @@ const bossModifier=[
         id:"morePunctuation",
 
         title:"MORE PUNCTUATION",
+        stackable: true,
+
         injectSymbols: true,
         effect:()=>{}
     },
     {
         id:"noBackspacing",
+        stackable: false,
 
         title:"NO BACKSPACING",
         effect:()=>{}
     },
     {
         id:"2XDamage",
+        stackable: true,
 
         title:"2X DAMAGE",
         effect:()=>{playerHealth.mistypeDamage*=2}
     },
     {
-        id:"Blinking",
+        id:"blinking",
+        stackable: false,
 
-        title:"x    ",
+        title:"BLINKING",
         effect:()=>{}
     },  
 ]
@@ -58,9 +64,14 @@ class bossStuff{
     }
     randomModifiers(count){
         const picked=[]
+        let temp = [...bossModifier]
         for (let x=0; x<count; x++){
-            const random=Math.floor(Math.random()*bossModifier.length)
-            picked.push(bossModifier[random])
+            const random=Math.floor(Math.random()*temp.length)
+            const chosen =temp[random]
+            picked.push(chosen)
+            if(!chosen.repeatable){
+                temp.splice(random, 1)
+            }
         }
         return picked
     }
@@ -82,16 +93,20 @@ checkRound(currentRound, charCount=60){
         this.timerCount.innerText=""
         return false
     }
-
+    //every 5 rounds
     const bossTier=Math.floor(currentRound/5)
+    //round 5 is 2 modiefer +1 for every 5 rounds
     this.activeModifiers=this.randomModifiers(bossTier+1)
+    //scale wihtout changing base
     let combinedTime=1;
+    //special things it does for modifiers
     this.activeModifiers.forEach(modifier=>{
         modifier.effect()
         if(modifier.timeScale){
             combinedTime*=modifier.timeScale
         }
     })
+    //foreach charcter 0.35 seconds
     const baseTime=Math.max(15000, charCount*350);
     this.timeLimit=Math.round(baseTime*combinedTime);
     this.timeLeft=this.timeLimit
@@ -102,11 +117,13 @@ checkRound(currentRound, charCount=60){
         counts[modifier.title]=(counts[modifier.title]||0)+1
     })
 
+    //this turns into array pairs, the for each pair for its title and count, check it, and join if thers more than 0
     this.typeDisplay.innerHTML=Object.entries(counts).map(([title, quantity])=>{
         const label=quantity>1? title+" x"+quantity:title;
         return "<span class='modifier-pill'>"+label+"</span>"
     }) .join("")
 
+    //makes stuff red for boss mode
     this.gameBox.classList.add("boss-mode")
     this.roundStuff.classList.add("boss-active")
     this.roundLabel.innerText="BOSS ROUND"
@@ -116,6 +133,7 @@ checkRound(currentRound, charCount=60){
     this.updateTimerUI()
     return true 
     }
+
     updateTimerUI(){
         const secondsLeft=Math.max(0, Math.ceil(this.timeLeft/1000))
         this.timerCount.innerText=secondsLeft+"s"
@@ -302,7 +320,7 @@ this.popupTimeout=null;
         const scale=Math.floor((Math.max(1, round)-1))
 
         // this.tickDamage= this.baseTickDamage+scale;
-        this.tick=5000-500*scale
+        this.tick=5000*Math.pow(0.9, scale)
         this.mistypeDamage= this.baseMistypeDamage+scale*2
     }
 
@@ -576,6 +594,6 @@ function updateRoundUI(){
     countDisplay.innerText=round;
 
 }
-const playerHealth=new healthStuff(200, 5000)
+const playerHealth=new healthStuff(100, 5000)
 const playerCoins=new coinStuff()
 const playerBoss=new bossStuff()
