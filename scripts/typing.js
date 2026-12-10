@@ -44,10 +44,10 @@ function spawnNewPhrase(){
     updateRoundUI()
     playerHealth.configRound(round)
     playerHealth.resetTimer()
+    const isBoss=round>0 && round%5===0;
     playerBoss.checkRound(round, currentPhrase.length)
-        const isBoss=round>0 && round%5===0;
-
     currentPhrase= randomWordPhrase(isBoss);
+    playerBoss.updateTimeLimit(currentPhrase.length)
 
 
     currentIndex=0;

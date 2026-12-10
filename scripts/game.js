@@ -1,4 +1,4 @@
-let round=4;
+let round=0;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -8,6 +8,7 @@ const bossModifier=[
         id:"fasterClock",
         title:"FASTER CLOCK",
         stackable: true,
+        coins: 2,
         timeScale: 0.75,
         effect:()=>{ }
     },
@@ -16,6 +17,7 @@ const bossModifier=[
 
         title:"MORE PUNCTUATION",
         stackable: true,
+        coins: 2,
 
         injectSymbols: true,
         effect:()=>{}
@@ -23,6 +25,7 @@ const bossModifier=[
     {
         id:"noBackspacing",
         stackable: false,
+        coins: 3,
 
         title:"NO BACKSPACING",
         effect:()=>{}
@@ -30,14 +33,16 @@ const bossModifier=[
     {
         id:"2XDamage",
         stackable: true,
-
+        coins: 2,
+        damageScale: 2,
         title:"2X DAMAGE",
-        effect:()=>{playerHealth.mistypeDamage*=2}
+        effect:()=>{}
     },
     {
         id:"blinking",
         stackable: false,
-
+        coins: 3,
+        stackable: false,
         title:"BLINKING",
         effect:()=>{}
     },  
@@ -69,7 +74,7 @@ class bossStuff{
             const random=Math.floor(Math.random()*temp.length)
             const chosen =temp[random]
             picked.push(chosen)
-            if(!chosen.repeatable){
+            if(!chosen.stackable){
                 temp.splice(random, 1)
             }
         }
@@ -89,7 +94,7 @@ checkRound(currentRound, charCount=60){
         this.roundStuff.classList.remove("boss-active")
         this.roundLabel.innerText="ROUND"
         this.typeDisplay.innerText=""
-        this.timerCircle.classList.remove("boss-timer")
+        this.timerCircle.classList.remove("boss-timer", "urgent")
         this.timerCount.innerText=""
         return false
     }
@@ -98,19 +103,16 @@ checkRound(currentRound, charCount=60){
     //round 5 is 2 modiefer +1 for every 5 rounds
     this.activeModifiers=this.randomModifiers(bossTier+1)
     //scale wihtout changing base
-    let combinedTime=1;
+    let combinedDamage=1;
     //special things it does for modifiers
     this.activeModifiers.forEach(modifier=>{
         modifier.effect()
-        if(modifier.timeScale){
-            combinedTime*=modifier.timeScale
+        if(modifier.damageScale){
+            combinedDamage*=modifier.damageScale
         }
     })
-    //foreach charcter 0.35 seconds
-    const baseTime=Math.max(15000, charCount*350);
-    this.timeLimit=Math.round(baseTime*combinedTime);
-    this.timeLeft=this.timeLimit
-
+    playerHealth.mistypeDamage=Math.round(playerHealth.mistypeDamage*combinedDamage)
+    this.updateTimeLimit(charCount, currentRound)
     //this coutns how many of them there is
     const counts={}
     this.activeModifiers.forEach(modifier=>{
@@ -172,6 +174,21 @@ checkRound(currentRound, charCount=60){
         }
 requestAnimationFrame(this.loop)
     }
+    updateTimeLimit(charCount, bossround=round){
+        if(!this.isBoss)return;
+        const boss=Math.max(1, Math.floor(bossround/5))
+        const tier=Math.pow(0.92, boss-1)
+        let combinedTime=tier
+        this.activeModifiers.forEach(modifier=>{
+        if(modifier.timeScale){
+            combinedTime*=modifier.timeScale
+        }
+         const baseTime=Math.max(15000, charCount*250);
+    this.timeLimit=Math.round(baseTime*combinedTime);
+    this.timeLeft=this.timeLimit
+    this.updateTimerUI()
+    })
+}
     
 }
 
@@ -182,6 +199,22 @@ function wait(time){
         done=>setTimeout(done, time)
     )
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class coinStuff{
 constructor(){
@@ -208,6 +241,7 @@ constructor(){
         if(streak<50){
             return (streak-25)%3===0?1:2
         }
+        return 2
     }
     queueCoins(amount){
         if(amount<=0) return;
@@ -257,6 +291,16 @@ constructor(){
 
     }
 }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -320,8 +364,8 @@ this.popupTimeout=null;
         const scale=Math.floor((Math.max(1, round)-1))
 
         // this.tickDamage= this.baseTickDamage+scale;
-        this.tick=5000*Math.pow(0.9, scale)
-        this.mistypeDamage= this.baseMistypeDamage+scale*2
+        this.tick=5000*Math.pow(0.84, scale)
+        this.mistypeDamage= this.baseMistypeDamage+scale
     }
 
     loop(time){
@@ -360,6 +404,15 @@ requestAnimationFrame(this.loop)
         this.damageProgressDisplay.style.strokeDashoffset=100;
     }
 }
+
+
+
+
+
+
+
+
+
 
 class endRoundStats{
     constructor(errors, accuracy, wpm, maxStreak, backspaces){
@@ -458,11 +511,32 @@ async function endRound(stats) {
 
         }
     )
-
+    if(playerBoss.isBoss){
+        const counts={}
+        playerBoss.activeModifiers.forEach(modifier=>{
+        const title =modifier.title
+        const currentCount=counts[title]||0;
+        counts[title]=currentCount+1
+        })
+        const entries=Object.entries(counts)
+        entries.forEach(entry=>{
+            const title=entry[0]
+            const quantity=entry[1]
+            const match=bossModifier.find(modifier=>modifier.title===title)
+            const coins=match.coins
+            const label=quantity>1? title+" x"+quantity:title;
+            earnedStats.push({
+                text:label,
+                color: "#fd3a3a",
+                coins: coins*quantity
+            })
+        })
+    }
+    const isBossRound=playerBoss?.isBoss
     earnedStats.push({
-        text: "Phrase complete!",
-        color: "#16A34A",
-        coins: 5
+        text: isBossRound? "Boss phrase bonus complete!":"Phrase complete!",
+        color: isBossRound?"#b70606":"#16A34A",
+        coins:isBossRound?10: 5
     })
 
     await wait(500)
@@ -503,7 +577,7 @@ async function endRound(stats) {
             const popup=document.createElement("div")
             popup.className="stacked-popup";
             popup.style.color= item.color;
-            popup.innerText=item.text
+            popup.innerText=item.coins>0?item.text+" (+"+item.coins+" coins)":item.text
             popupStack.appendChild(popup)
             if(item.coins>0){
                 playerCoins.queueCoins(item.coins);
