@@ -41,9 +41,59 @@ const bossModifier=[
     {
         id:"blinking",
         stackable: false,
+        coins: 4,
+        title:"BLINKING",
+        effect:()=>{}
+    },  
+     {
+        id:"lowVision",
         coins: 3,
         stackable: false,
-        title:"BLINKING",
+        title:"LOW VISION",
+        effect:()=>{document.getElementById("typing-display").classList.add("low-vision")}
+    },  
+    {
+        id:"blur",
+        coins: 3,
+        stackable: false,
+        title:"BLURRED",
+        effect:()=>{
+            document.getElementById("typing-display").classList.add("blurred")
+        }
+    },  
+    {
+        id:"scrambled",
+        coins: 4,
+        stackable: false,
+        title:"SCRAMBLED",
+        effect:()=>{}
+    },  
+    {
+        id:"allCaps",
+        coins: 2,
+        stackable: false,
+        title:"ALL CAPS",
+        effect:()=>{}
+    },  
+    {
+        id:"reversed",
+        coins: 3,
+        stackable: false,
+        title:"REVERSED",
+        effect:()=>{}
+    },  
+    {
+        id:"taxes",
+        coins: 10,
+        stackable: false,
+        title:"TAXES",
+        effect:()=>{}
+    },  
+    {
+        id:"doubleletters",
+        coins: 4,
+        stackable: false,
+        title:"DOUBLE LETTERS",
         effect:()=>{}
     },  
 ]
@@ -68,6 +118,7 @@ class bossStuff{
         this.timerProgress=document.getElementById("damage-progress")
         this.timerCount=document.getElementById("damage-count")
         this.loop=this.loop.bind(this)
+        this.modifierClasses=["blinking", "blurred","low-vision"]
     }
     randomModifiers(count){
         const picked=[]
@@ -85,7 +136,10 @@ class bossStuff{
     hasModifier(id){
         return this.activeModifiers.some(modifier=>modifier.id===id)
     }
-
+    clearModifiers(){
+        this.typingDisplay.classList.remove(...this.modifierClasses)
+        updateVision()
+    }
 checkRound(currentRound, charCount=60){
     this.stop();
     this.isBoss=currentRound>0&&currentRound%5===0
@@ -98,8 +152,7 @@ checkRound(currentRound, charCount=60){
         this.typeDisplay.innerText=""
         this.timerCircle.classList.remove("boss-timer", "urgent")
         this.timerCount.innerText=""
-        this.typingDisplay.classList.remove("blinking")
-
+        this.clearModifiers()
         return false
     }
     //every 5 rounds
@@ -165,8 +218,7 @@ checkRound(currentRound, charCount=60){
     stop(){
         this.isRunning=false
         this.lastFrame=null;
-        this.typingDisplay.classList.remove("blinking")
-
+    this.clearModifiers()
     }
     loop(time){
         if(!this.isRunning)return;
@@ -213,9 +265,21 @@ function wait(time){
 
 
 
+shopUpgrades=[
+    {
+    
+    }
+]
+class upgrades{
+    constructor(){
 
-
-
+    }
+}
+class shopStuff{
+    constructor(){
+    
+    }
+}
 
 
 
@@ -252,6 +316,24 @@ constructor(){
             return (streak-25)%3===0?1:2
         }
         return 2
+    }
+    removeCoins(amount, taxes=false){
+        if(amount<=0|| this.coins<=0) return 0;
+        const lost =Math.min(this.coins, amount)
+        this.coins-=lost
+        this.updateUI();
+        if (taxes && lost>0){
+            const popup=document.createElement("div")
+            popup.className="coin-stack-popup taxes"
+            popup.innerHTML=`<span class="stack-number" style="color: #fd3a3a;">-${lost}</span>
+             <span class="mini-coin"></span>`
+            this.popupStack.appendChild(popup)
+            setTimeout(()=>{
+                popup.classList.add("removing");
+                setTimeout(()=> popup.remove(),400)
+            },500)
+        }
+        return lost;
     }
     queueCoins(amount){
         if(amount<=0) return;
@@ -374,7 +456,7 @@ this.popupTimeout=null;
         const scale=Math.floor((Math.max(1, round)-1))
 
         // this.tickDamage= this.baseTickDamage+scale;
-        this.tick=5000*Math.pow(0.8, scale)
+        this.tick=5000*Math.pow(0.7, scale)
         this.mistypeDamage= this.baseMistypeDamage+scale
     }
 

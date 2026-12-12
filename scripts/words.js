@@ -76,6 +76,8 @@ function randomWordPhrase(){
   if(punctuationStacks>=3){
     activePunc.push(...hardPunctuation)
   }
+
+  
   let wordPhrase=[];
     for(let x=0; x<wordCount; x++){
         let word=wordBank[Math.floor(Math.random()*wordBank.length)]
@@ -87,8 +89,41 @@ function randomWordPhrase(){
         }
         wordPhrase.push(word)
       }
+      
+    if(playerBoss.isBoss){
+      //ALL CAPS
+      if(playerBoss.hasModifier("allCaps")){
+        wordPhrase=wordPhrase.map(word=>word.toUpperCase())
+      }
+      //DOUBLE LETTERS
+      if(playerBoss.hasModifier("doubleletters")){
+        wordPhrase=wordPhrase.map(word=> word.split("").map(char=>char+char).join(""))
+      }
+      //SCRAMBLED
+      if(playerBoss.hasModifier("scrambled")){
+        wordPhrase=wordPhrase.map(word=>{
+        if(word.length<=1) return word;
+        const chars=word.split("")
+        //Fisher yates shuffle
+        for(let i=chars.length-1; i>0; i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [chars[i], chars[j]]=[chars[j],chars[i]];
+        }
+        return chars.join("")
+      })
+      }
+
+      if(playerBoss.hasModifier("reversed")){
+        //for each word, split into an item in an array, reversing and join back.
+        wordPhrase=wordPhrase.map(word=> word.split("").reverse().join(""))
+      }
+    }
+
+
+
+
     const phrase=wordPhrase.join(" ")
-    formatted= phrase.charAt(0).toUpperCase()+phrase.slice(1)
+    const formatted= phrase.charAt(0).toUpperCase()+phrase.slice(1)
     return formatted.endsWith(".")? formatted: formatted+"."
 }
 

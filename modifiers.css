@@ -1,0 +1,22 @@
+#typing-display.blinking{
+animation: blinking 5s ease-in-out infinite;
+}
+@keyframes blinking{
+    0%, 100%{
+        opacity: 1;
+    }
+    45%,55%{
+        opacity: 0;
+    }
+}
+#typing-display.blurred{
+    filter: blur(3.5px);
+    transition: filter 0.2s ease;
+}
+#typing-display.low-vision .letter{
+    opacity: 0.05;
+    transition: opacity 0.2s ease;
+}
+#typing-display.low-vision .letter.near-vision{
+    opacity: 1;
+}

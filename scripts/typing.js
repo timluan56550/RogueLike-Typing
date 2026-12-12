@@ -44,6 +44,7 @@ function spawnNewPhrase(){
     updateRoundUI()
     playerHealth.configRound(round)
     playerHealth.resetTimer()
+
     const isBoss=round>0 && round%5===0;
     playerBoss.checkRound(round, currentPhrase.length)
     currentPhrase= randomWordPhrase(isBoss);
@@ -198,6 +199,9 @@ if(targetLetter===" "&& e.key!==" "){
 
 function checkCompleteWord(){
     const letterSpan=typingDisplay.querySelectorAll(".letter")
+    if (playerBoss.isBoss&& playerBoss.hasModifier("taxes")&& playerCoins.coins>0){
+        playerCoins.removeCoins(2, true)
+    }
     let wordError=false;
     for(let x=currentStartIndex; x <currentIndex; x++){
         if(letterSpan[x].classList.contains("incorrect")){
@@ -252,8 +256,24 @@ function moveCursor(){
     )
 
     lineTop=targetLineTop
+    updateVision()
 }
     
+//vision stuff
+function updateVision(){
+    const letters=typingDisplay.querySelectorAll(".letter")
+    const lowVision= typingDisplay.classList.contains("low-vision")
+
+    letters.forEach((span, i)=>{
+        if(!lowVision){
+            span.classList.remove("near-vision")
+            return
+        }
+        const near=Math.abs(i-currentIndex)<=4
+        //flip
+        span.classList.toggle("near-vision", near)
+    })
+}
 window.addEventListener("resize",()=>{
     moveCursor();
 })

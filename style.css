@@ -25,17 +25,6 @@ overflow: hidden;
     align-items: center;
 }
 
-#typing-display.blinking{
-animation: blinking 5s ease-in-out infinite;
-}
-@keyframes blinking{
-    0%, 100%{
-        opacity: 1;
-    }
-    40%,60%{
-        opacity: 0;
-    }
-}
 /* Boss modes */
 
 #game-box.boss-mode{
@@ -466,6 +455,12 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
     overflow: hidden;
     transition: max-height 0.2s ease-out, opacity 0.2s ease-out, transform 0.2s ease-out;
     animation: stackAppear 0.2s ease-out
+}
+.coin-stack-popup.taxes{
+    color: #fd3a3a;
+}
+.coin-stack-popup.taxes .mini-coin{
+    background: #fd3a3a;
 }
 .coin-stack-popup.removing{
     max-height: 0;
