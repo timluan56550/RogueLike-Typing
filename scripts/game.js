@@ -76,10 +76,10 @@ const bossModifier=[
     {
         id:"scrambled",
         coins: 4,
-        info:"Turns all words scrambled",
+        info:"Turns all words scrambled. 1.05x more time",
 
         stackable: false,
-        timeScale: 1.1,
+        timeScale: 1.05,
         title:"SCRAMBLED",
         effect:()=>{}
     },  
@@ -94,8 +94,8 @@ const bossModifier=[
     },  
     {
         id:"reversed",
-        info:"Turns all words reversed",
-
+        info:"Turns all words reversed. 1.05x more time",
+        timeScale: 1.05,
         coins: 3,
         stackable: false,
         title:"REVERSED",
@@ -113,15 +113,22 @@ const bossModifier=[
     {
         id:"doubleLetters",
         coins: 4,
-        info:"Every letter is duplicated",
+        info:"Every letter is duplicated.",
 
         stackable: false,
-        timeScale: 1.05,
         title:"DOUBLE LETTERS",
         effect:()=>{}
     },  
 ]
+function createCoin(width="1rem", height=width, style={}){
+    const coin=document.createElement("span")
+    coin.classList.add("coin")
+    coin.style.width=width
+    coin.style.height=height
+    Object.assign(coin.style, style)
 
+    return coin
+}
 class bossStuff{
     constructor(){
         this.isBoss=false;
@@ -134,7 +141,6 @@ class bossStuff{
 
         this.gameBox=document.getElementById("game-box")
         this.typingDisplay=document.getElementById("typing-display")
-
         this.roundStuff=document.getElementById("round-stuff")
         this.roundLabel=document.getElementById("round-label")
         this.typeDisplay=document.getElementById("round-type")
@@ -144,6 +150,26 @@ class bossStuff{
         this.loop=this.loop.bind(this)
         this.modifierClasses=["blinking", "blurred","low-vision"]
         this.info=document.getElementById("info-display")
+        this.rerollModifier=document.getElementById("reroll-modifier")
+
+        this.rerollCost=10
+        this.currentBossTier=1
+        this.rerollModifier.addEventListener("click", ()=>{
+            if(!this.isBoss||playerCoins.coins<this.rerollCost)return
+            playerCoins.removeCoins(this.rerollCost)
+            this.rerollCost*=2
+            this.clearModifiers()
+            this.activeModifiers=this.randomModifiers(this.currentBossTier+2)
+            this.applyModifierEffects()
+            this.applyDamageModifiers(round)
+            this.updateModifierPills()
+            this.currentCharCount=rerollCurrentPhrase()
+            this.updateTimeLimit(this.currentCharCount,round)
+
+            this.updateRerollModifier()
+        })
+        this.updateRerollModifier()
+        this.currentCharCount=100
     }
     randomModifiers(count){
         const picked=[]
@@ -165,6 +191,20 @@ class bossStuff{
         this.typingDisplay.classList.remove(...this.modifierClasses)
         updateVision()
     }
+    applyModifierEffects(){
+        this.activeModifiers.forEach(modifier=>modifier.effect())
+    }
+applyDamageModifiers(currentRound=round){
+    const scale=Math.floor(Math.max(1,currentRound)-1)
+    const baseDamage=playerHealth.baseMistypeDamage+scale
+    let combinedDamage=1
+    this.activeModifiers.forEach(modifier=>{
+        if(modifier.damageScale){
+            combinedDamage*=modifier.damageScale
+        }
+    })
+    playerHealth.mistypeDamage=Math.round(baseDamage*combinedDamage)
+}
 checkRound(currentRound, charCount=60){
     this.stop();
     this.isBoss=currentRound>0&&currentRound%5===0
@@ -177,26 +217,37 @@ checkRound(currentRound, charCount=60){
         this.typeDisplay.innerText=""
         this.timerCircle.classList.remove("boss-timer", "urgent")
         this.timerCount.innerText=""
+        this.rerollModifier.style.display="none"
         this.clearModifiers()
         return false
     }
     //every 5 rounds
     const bossTier=Math.floor(currentRound/5)
-    //round 5 is 2 modiefer +1 for every 5 rounds
-    this.activeModifiers=this.randomModifiers(bossTier+1)
-    //scale wihtout changing base
-    let combinedDamage=1;
-    //special things it does for modifiers
-    this.activeModifiers.forEach(modifier=>{
-        modifier.effect()
-        if(modifier.damageScale){
-            combinedDamage*=modifier.damageScale
-        }
-    })
-    playerHealth.mistypeDamage=Math.round(playerHealth.mistypeDamage*combinedDamage)
-    this.updateTimeLimit(charCount, currentRound)
-    //this coutns how many of them there is
-    const counts={}
+    this.currentBossTier=bossTier
+    this.currentCharCount=charCount
+    this.activeModifiers=this.randomModifiers(bossTier+2)
+    this.applyModifierEffects()
+    this.applyDamageModifiers(currentRound)
+
+    this.updateModifierPills()
+    //makes stuff red for boss mode
+    this.gameBox.classList.add("boss-mode")
+    this.roundStuff.classList.add("boss-active")
+    this.roundLabel.innerText="BOSS ROUND"
+
+    this.timerCircle.classList.add("boss-timer")
+    this.timerCircle.classList.remove("urgent")
+    this.rerollModifier.style.display="inline-flex"
+    this.updateTimerUI()
+        this.updateRerollModifier()
+
+    return true 
+    }
+
+    updateModifierPills(){
+        
+        this.typeDisplay.innerHTML=""
+        const counts={}
     this.activeModifiers.forEach(modifier=>{
         counts[modifier.title]=(counts[modifier.title]||0)+1
     })
@@ -219,19 +270,13 @@ checkRound(currentRound, charCount=60){
         })
         this.typeDisplay.appendChild(pill)
     }) 
-
-
-    //makes stuff red for boss mode
-    this.gameBox.classList.add("boss-mode")
-    this.roundStuff.classList.add("boss-active")
-    this.roundLabel.innerText="BOSS ROUND"
-
-    this.timerCircle.classList.add("boss-timer")
-    this.timerCircle.classList.remove("urgent")
-    this.updateTimerUI()
-    return true 
     }
-
+    updateRerollModifier(){
+        if(!this.rerollModifier)return;
+        const able=playerCoins.coins>=this.rerollCost
+        this.rerollModifier.classList.toggle("disabled", !able)
+        this.rerollModifier.replaceChildren("REROLL "+this.rerollCost, createCoin("1rem"))
+    }
     updateTimerUI(){
         const secondsLeft=Math.max(0, Math.ceil(this.timeLeft/1000))
         this.timerCount.innerText=secondsLeft+"s"
@@ -239,10 +284,8 @@ checkRound(currentRound, charCount=60){
         const ratio=Math.max(0, this.timeLeft/this.timeLimit)
          this.timerProgress.style.strokeDashoffset=100-(ratio*100)
 
-         if(secondsLeft<=10){
-            this.timerCircle.classList.add("urgent");
+            this.timerCircle.classList.toggle("urgent", secondsLeft<=10);
          }
-    }
     start(){
         if(this.isRunning||!this.isBoss)return;
         this.lastFrame=null;
@@ -284,11 +327,12 @@ requestAnimationFrame(this.loop)
         if(modifier.timeScale){
             combinedTime*=modifier.timeScale
         }
+    })
          const baseTime=Math.max(15000, charCount*250);
     this.timeLimit=Math.round(baseTime*combinedTime);
     this.timeLeft=this.timeLimit
     this.updateTimerUI()
-    })
+    
 }
     
 }
@@ -331,7 +375,7 @@ class shopStuff{
 
 class coinStuff{
 constructor(){
-    this.coins=0;
+    this.coins=100;
     this.queue=[]
     this.isProcess=false;
     this.fastMode=false
@@ -344,6 +388,7 @@ constructor(){
     }
     updateUI(){
         this.countDisplay.innerText=this.coins;
+        window.playerBoss?.updateRerollModifier()
     }
     calcWordCoins(streak){
         if (streak<5) return 0;
@@ -364,8 +409,12 @@ constructor(){
         if (taxes && lost>0){
             const popup=document.createElement("div")
             popup.className="coin-stack-popup taxes"
-            popup.innerHTML=`<span class="stack-number" style="color: #fd3a3a;">-${lost}</span>
-             <span class="mini-coin"></span>`
+            const number=document.createElement("span")
+            number.className="stack-number"
+            number.style.color="#fd3a3a"
+            number.textContent="-"+lost
+
+            popup.append(number, createCoin("1rem","1rem",{background:"#fd3a3a"}))
             this.popupStack.appendChild(popup)
             setTimeout(()=>{
                 popup.classList.add("removing");
@@ -378,8 +427,10 @@ constructor(){
         if(amount<=0) return;
         const popup=document.createElement("div")
         popup.className="coin-stack-popup"
-        popup.innerHTML=`<span class="stack-number">+${amount}</span>
-    <span class="mini-coin"></span>`
+        const number=document.createElement("span")
+        number.className="stack-number"
+        number.textContent="+"+amount
+        popup.append(number, createCoin("1rem"))
     this.popupStack.appendChild(popup)
     this.queue.push({
         remaining: amount, popup
@@ -802,3 +853,4 @@ function updateRoundUI(){
 const playerHealth=new healthStuff(100, 5000)
 const playerCoins=new coinStuff()
 const playerBoss=new bossStuff()
+playerBoss.updateRerollModifier()

@@ -422,15 +422,17 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
     color: #e2b714;
     display: inline-block;
 }
-#coin-icon{
-    display: flex;
+.coin{
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 50%;
+    border: 2px solid #9c7800;
     background: #e2b714;
-    color: #212830;
+    box-shadow: inset 0 0 0 1px rgba(255, 245, 184, 0.65);
     font-size:1rem;
 }
 #coin-count.coin-tick{
@@ -467,7 +469,7 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
 .coin-stack-popup.taxes{
     color: #fd3a3a;
 }
-.coin-stack-popup.taxes .mini-coin{
+.coin-stack-popup.taxes .coin{
     background: #fd3a3a;
 }
 .coin-stack-popup.removing{
@@ -475,17 +477,7 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
     opacity: 0;
     transform: translateY(6px);
 }
-.coin-stack-popup .mini-coin{
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1rem;
-    height:1rem;
-    border-radius: 50%;
-    background: #e2b714;
-    color: #212830;
-    font-size: 1rem;
-}
+
 @keyframes stackAppear{
     0% {opacity: 0; transform: translateY(6px) scale(0.9);}
     100% {opacity: 1; transform: translateY(0) scale(1);}
@@ -554,10 +546,14 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
     top:69%;
     left: 58%;
     transform: translate(-50%,-50%);
-    width: 12vw;
+    min-width: 12vw;
+    white-space: nowrap;
     text-align: center;
-    height: 1.5rem;
-
+    min-height: 1.5rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 0.4rem;
     font-family: "Roboto Mono";
     font-size: 1.2rem;
     color: #000000;
@@ -566,10 +562,21 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
     border-radius: 0.7rem;
     padding: 0.4rem 0.5rem 0.5rem 0.5rem;
     user-select: none;
+    cursor: pointer;
 
 }
-#reroll-modifier:hover{
+#reroll-modifier:not(.disabled):hover{
     border: 0.1rem solid rgba(255, 255, 255, 0.334);
     background: rgba(142, 142, 142, 0.478);
+
+}
+#reroll-modifier.disabled{
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+#reroll-modifier:active:not(.disabled){
+    /* transform: translate(-50%,-50%) scale(0.95); */
+    transform: translate(-50%,-50%) translateY(3px);
 
 }

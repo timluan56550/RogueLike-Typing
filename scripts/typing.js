@@ -54,7 +54,11 @@ function spawnNewPhrase(){
     currentIndex=0;
     currentStartIndex=0;
     isGameActive=true;
-    
+
+    renderPhrase();
+}
+
+function renderPhrase(){
     typingDisplay.innerHTML="";
     const cursorElement=document.createElement("div")
     cursorElement.id="cursorMove"
@@ -85,11 +89,19 @@ function spawnNewPhrase(){
     const firstLetter=typingDisplay.querySelector(".letter")
     lineTop=firstLetter.offsetTop
         moveCursor();
-
 }
 
-
-
+function rerollCurrentPhrase(){
+    currentPhrase=randomWordPhrase();
+    currentIndex=0;
+    currentStartIndex=0;
+    gameStartTime=0;
+    isGameActive=true;
+    clearTimeout(typingTimer);
+    typingDisplay.classList.remove("typing");
+    renderPhrase();
+    return currentPhrase.length;
+}
 
 
 window.addEventListener("keydown", (e)=>{
@@ -97,10 +109,11 @@ window.addEventListener("keydown", (e)=>{
     if(e.key.length>1 && e.key!=="Backspace") return;
     if (e.key!=="Backspace") {soundKeyboard();}
 
-    if(currentIndex===0) {
+    if(currentIndex===0 && e.key!=="Backspace") {
         gameStartTime=performance.now()
         if(playerBoss.isBoss){
-        playerBoss.start()
+            playerBoss.start()
+            playerBoss.rerollModifier.style.display="none"
         }else{
             playerHealth.start()
         }
