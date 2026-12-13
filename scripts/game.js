@@ -7,6 +7,7 @@ const bossModifier=[
     {
         id:"fasterClock",
         title:"FASTER CLOCK",
+        info:"1.2x Less Time",
         stackable: true,
         coins: 2,
         timeScale: 0.8,
@@ -14,6 +15,7 @@ const bossModifier=[
     },
     {
         id:"morePunctuation",
+        info:"Adds Punctuation, More Stacks the Harder",
 
         title:"MORE PUNCTUATION",
         stackable: true,
@@ -24,6 +26,8 @@ const bossModifier=[
     },
     {
         id:"noBackspacing",
+        info:"No Backspace Allowed",
+
         stackable: false,
         coins: 3,
 
@@ -33,6 +37,8 @@ const bossModifier=[
     {
         id:"2XDamage",
         stackable: true,
+        info:"Take 2x More Damage",
+
         coins: 2,
         damageScale: 2,
         title:"2X DAMAGE",
@@ -41,6 +47,8 @@ const bossModifier=[
     {
         id:"blinking",
         stackable: false,
+        info:"The typing area fades in and out",
+
         coins: 4,
         title:"BLINKING",
         effect:()=>{}
@@ -48,6 +56,8 @@ const bossModifier=[
      {
         id:"lowVision",
         coins: 3,
+        info:"Vision is limited to the nearest characters",
+
         stackable: false,
         title:"LOW VISION",
         effect:()=>{document.getElementById("typing-display").classList.add("low-vision")}
@@ -55,6 +65,8 @@ const bossModifier=[
     {
         id:"blur",
         coins: 3,
+        info:"Turns all words blurred",
+
         stackable: false,
         title:"BLURRED",
         effect:()=>{
@@ -64,19 +76,26 @@ const bossModifier=[
     {
         id:"scrambled",
         coins: 4,
+        info:"Turns all words scrambled",
+
         stackable: false,
+        timeScale: 1.1,
         title:"SCRAMBLED",
         effect:()=>{}
     },  
     {
         id:"allCaps",
         coins: 2,
+        info:"Turns all letters uppercase",
+
         stackable: false,
         title:"ALL CAPS",
         effect:()=>{}
     },  
     {
         id:"reversed",
+        info:"Turns all words reversed",
+
         coins: 3,
         stackable: false,
         title:"REVERSED",
@@ -85,14 +104,19 @@ const bossModifier=[
     {
         id:"taxes",
         coins: 10,
+        info:"Each words takes away 2 coins",
+
         stackable: false,
         title:"TAXES",
         effect:()=>{}
     },  
     {
-        id:"doubleletters",
+        id:"doubleLetters",
         coins: 4,
+        info:"Every letter is duplicated",
+
         stackable: false,
+        timeScale: 1.05,
         title:"DOUBLE LETTERS",
         effect:()=>{}
     },  
@@ -119,6 +143,7 @@ class bossStuff{
         this.timerCount=document.getElementById("damage-count")
         this.loop=this.loop.bind(this)
         this.modifierClasses=["blinking", "blurred","low-vision"]
+        this.info=document.getElementById("info-display")
     }
     randomModifiers(count){
         const picked=[]
@@ -177,10 +202,24 @@ checkRound(currentRound, charCount=60){
     })
 
     //this turns into array pairs, the for each pair for its title and count, check it, and join if thers more than 0
-    this.typeDisplay.innerHTML=Object.entries(counts).map(([title, quantity])=>{
-        const label=quantity>1? title+" x"+quantity:title;
-        return "<span class='modifier-pill'>"+label+"</span>"
-    }) .join("")
+    Object.entries(counts).forEach(([title, quantity])=>{
+        const pill= document.createElement("span")
+        pill.className="modifier-pill"
+        pill.textContent=quantity>1? title+" x"+quantity:title;
+        const modifier=bossModifier.find(modifier=>modifier.title===title)
+        pill.addEventListener("mouseenter",()=>{
+            soundSelect()
+            console.log("SELECT")
+            this.info.style.display="block"
+            this.info.innerHTML="<span>"+modifier.info+"</span>"
+        })
+        pill.addEventListener("mouseleave",()=>{
+            this.info.style.display="none"
+            this.info.innerHTML=""
+        })
+        this.typeDisplay.appendChild(pill)
+    }) 
+
 
     //makes stuff red for boss mode
     this.gameBox.classList.add("boss-mode")

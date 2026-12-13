@@ -51,7 +51,15 @@ overflow: hidden;
     border-radius: 0.7rem;
     padding: 0.4rem 0.5rem;
     white-space: nowrap;
+    user-select: none;
+    
 }
+.modifier-pill:hover{
+    border: 0.1rem solid rgba(124, 123, 123, 0.334);
+    background: rgba(255, 60, 60, 0.251);
+
+}
+
 #round-stuff.boss-active #round-label{
     color: #fd3a3a;
 }
@@ -522,4 +530,21 @@ filter: drop-shadow(0 0 0 var(--stroke-color));
         transform: translateY(-2vh);
 
     }
+}
+#info-display{
+    position: absolute;
+    z-index: 1;
+    top: 15%;
+    left: 39%;
+    transform: translate(-50%,-50%);
+    background: rgb(107, 65, 65);
+    border: 2px solid rgb(0, 0, 0);
+    color:#fd3a3a;
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    font-family: "Roboto Mono";
+    text-align: center;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.235);
+    width: 6rem;
 }

@@ -96,7 +96,7 @@ function randomWordPhrase(){
         wordPhrase=wordPhrase.map(word=>word.toUpperCase())
       }
       //DOUBLE LETTERS
-      if(playerBoss.hasModifier("doubleletters")){
+      if(playerBoss.hasModifier("doubleLetters")){
         wordPhrase=wordPhrase.map(word=> word.split("").map(char=>char+char).join(""))
       }
       //SCRAMBLED
