@@ -7,7 +7,7 @@ const bossModifier=[
     {
         id:"fasterClock",
         title:"FASTER CLOCK",
-        info:"1.2x Less Time",
+        info:"1.2x less time",
         stackable: true,
         coins: 2,
         timeScale: 0.8,
@@ -15,7 +15,7 @@ const bossModifier=[
     },
     {
         id:"morePunctuation",
-        info:"Adds Punctuation, More Stacks the Harder",
+        info:"Adds punctuation. More stacks the harder",
 
         title:"MORE PUNCTUATION",
         stackable: true,
@@ -26,7 +26,7 @@ const bossModifier=[
     },
     {
         id:"noBackspacing",
-        info:"No Backspace Allowed",
+        info:"No backspace allowed",
 
         stackable: false,
         coins: 3,
@@ -37,7 +37,7 @@ const bossModifier=[
     {
         id:"2XDamage",
         stackable: true,
-        info:"Take 2x More Damage",
+        info:"Take 2x more damage",
 
         coins: 2,
         damageScale: 2,
