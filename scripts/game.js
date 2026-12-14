@@ -352,13 +352,6 @@ function wait(time){
 
 
 
-
-
-
-
-
-
-
 class coinStuff{
 constructor(){
     this.coins=100;

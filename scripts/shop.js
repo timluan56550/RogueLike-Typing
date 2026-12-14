@@ -5,14 +5,88 @@ class shopStuff{
         this.currentOptions=[]
 
     }
-    rollShop(count=4, allowDuplicates=false){
+// id:
+// title:
+// type:
+// isFood:
+// rarity:
+// cost:
+// sellValue:
+// bonusSell:
+// oneOf:
+// triggers:
+// lines:
+// raw:
+    buyItem(id){
+        const item= this.upgrades.find(upgrade=>upgrade.id===id)
+        if(!item)return false;
+        if (this.inventory.coins<item.cost) return false;
+        //foods dont take space
+        if(item.type!=="food" && this.inventory.equipped.length>=this.inventory.maxSlots){
+            return false
+        }
+        this.inventory.coins-=item.cost;
+        if(item.type==="food"){
+            item.effect(this.inventory)
+        }else{
+            this.inventory.equipped.push({...this.decodeItem(item)})
+        }
+        return true
+    }
+    sellItem(slot){
+        if(!this.inventory)return false
+        const item= this.inventory.equipped[slot]
+        if(!item) return false
+        this.inventory.equipped.splice(slot,1)
+        this.inventory.coins+=item.sellValue
+        return true
+
+    }
+    rollShop(count=4, allowDuplicates=false, weights=null){
+        //allowdup and weights for later use 
+        const rarityWeights=weights||{
+            //100-45=55 55-25= 30 30-15 =15 15-
+            common: 59.2,
+            uncommon: 25,
+            rare: 15,
+            mythic: 0.8,
+            legendary: 0,
+        }
+        //asymptotic lerp, r1 current weights, r15 lengendary 5%, rInfinity uniform 20% later
         //copy array
         const pool=[...this.upgrades]
         const rolled=[]
+        //call weightedItem(argument)
+        const pickRarity=(options)=>{
+            //this just filters
+            const activeTiers=Object.entries(rarityWeights).filter(([rarity,weight])=>
+                options.some(item=>item.rarity===rarity) && weight>0
+            )
+           
+            //array.reduce((accumulator, currentValue) => accumulator + currentValue, initialValue,);
+            const totalWeight=activeTiers.reduce((total, [,current])=> total +current,0)
+            //fitness proportionate selection
+            let roll=Math.random()*totalWeight;
+            for (const [rarity, weight] of activeTiers){
+                roll-=weight;
+                if (roll<=0){
+                    return rarity;
+                }
+            }
+            return activeTiers[activeTiers.length-1][0];
+        }
         while(rolled.length<count){
-            const random=Math.floor(Math.random()*pool.length)
+            const random=pickRarity(pool)
             //splice gets the removed item
-            const picked=allowDuplicates?pool[random]:pool.splice(random,1)[0]
+            const matching=[]
+            for (let i=0; i<pool.length; i++){
+                if(pool[i].rarity===random){
+                    matching.push(i)
+                }
+            }
+            const poolIndex=matching.length>0? matching[Math.floor(Math.random()*matching.length)]:
+            Math.floor(Math.random()*pool.length);
+            const picked=allowDuplicates?pool[poolIndex]:pool.splice(poolIndex,1)[0]
 
             rolled.push(this.decodeItem(picked))
         }
@@ -169,7 +243,7 @@ const shopUpgrades=[
     { id:"cocoa",title:"Cocoa", type: "food", rarity: "uncommon", cost:30,
         effect: ()=>{},
         lines:["<Restore happy freeze"]},
-    { id:"medaldetector",title:"Medal Detector", type: "equipment", rarity: "uncommon", cost:40,
+    { id:"metaldetector",title:"Metal Detector", type: "equipment", rarity: "uncommon", cost:40,
         effect: ()=>{},
         header:["onRoundComplete","oneOf"],
         lines:["<Spawn a random Common equipment", "<Spawn a random Uncommon equipment"]},
@@ -234,16 +308,51 @@ const shopUpgrades=[
         header:["0equipped","1onFlawless"],
         lines:["<-1 word in phrase","<-1 word"]},
 ]
-const inventory={}
+//temporary
+const inventory={
+    coins:100,
+    maxSlots:5,
+    equipped:[]
+}
 const shop=new shopStuff(inventory, shopUpgrades)
+//tests
+console.log("Temporary coins / not link to actual coins")
+console.log("Buying food doesnt increase slots")
 
+console.log("buy:", shop.buyItem("sunniva"), "current coins:", inventory.coins, "amount of slots:", inventory.equipped.length);
+console.log("sell:", shop.sellItem(0), "current coins:", inventory.coins, "amount of slots:", inventory.equipped.length);
+console.log("buy an item that doesnt exist:", shop.buyItem("jkashdhsahdsh"), "selling an item at a slot that doesnt contain anything:", shop.sellItem(5));
+console.log("equipped item when user has nothing (undefined) (undefined):", inventory.equipped[0]?.id, inventory.equipped[0]?.sellValue);
+console.log("food buy:", shop.buyItem("bread"), "coins:", inventory.coins, "slots:", inventory.equipped.length);
 
+//more
+console.log("1. Buy:", shop.buyItem("sunniva"),"cost:", inventory.equipped[0]?.cost, "current coins:", inventory.coins, "amount of slots:", inventory.equipped.length);
+console.log("2. While equipped id:", inventory.equipped[0]?.id,"title: ", inventory.equipped[0]?.title, "sell for:", inventory.equipped[0]?.sellValue);
+console.log("3. Sell:", shop.sellItem(0), "current coins:", inventory.coins, "amount of slots:", inventory.equipped.length);
+console.log("4. After sell at slot 0 (undefined):", inventory.equipped[0]);
+// window.addEventListener("click",()=>{
+const counts = {};
+
+for (let i = 0; i < 1000; i++) {
+    const [item] = shop.rollShop(1, true);
+    counts[item.rarity] = (counts[item.rarity] || 0) + 1;
+}
+//test 1 amount of item per rarity affects results
+//test 2 accurate
+console.log(counts);
+for (const [rarity, total] of Object.entries(counts)) {
+    console.log(`${rarity}: ${total} (${(total / 10).toFixed(1)}%)`);
+}
+// })
 console.log("Sunniva:", shop.decodeItem(shopUpgrades.find(n=>n.id==="sunniva")))
 //  { id:"mushroom",title:"Mushroom", type: "food", rarity: "common", cost:10,
 //         effect: ()=>{},
 //         header:["oneOf"],
 //         lines:["<+20 coins",">-1s Happy freeze duration"]},
 console.log("Mushroom:", shop.decodeItem(shopUpgrades.find(n=>n.id==="mushroom")))
+console.log("Metal Detector:", shop.decodeItem(shopUpgrades.find(n=>n.id==="metaldetector")))
+console.log("Bread:", shop.decodeItem(shopUpgrades.find(n=>n.id==="bread")))
 
 const offerings=shop.rollShop(4);
 console.log(offerings.map(item=>`${item.title} (${item.rarity}) - ${item.cost}coins`))
+
