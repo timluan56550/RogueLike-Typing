@@ -348,21 +348,7 @@ function wait(time){
 
 
 
-shopUpgrades=[
-    {
-    
-    }
-]
-class upgrades{
-    constructor(){
 
-    }
-}
-class shopStuff{
-    constructor(){
-    
-    }
-}
 
 
 
