@@ -1,4 +1,4 @@
-let round=4;
+let round=0;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -354,7 +354,7 @@ function wait(time){
 
 class coinStuff{
 constructor(){
-    this.coins=100;
+    this.coins=0;
     this.queue=[]
     this.isProcess=false;
     this.fastMode=false
