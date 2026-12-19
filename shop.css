@@ -1,0 +1,71 @@
+#coin-stuff, #round-stuff, #health-stuff{
+    transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)
+}
+#game-box.shop-mode #typing-display,
+#game-box.shop-mode #damage-timer{
+    display: none;
+}
+#game-box.shop-mode #round-stuff{
+    top:7%;
+    transform: translate(-50%,0)
+}
+#game-box.shop-mode #health-stuff{
+    top:12%;
+    transform: translate(-50%,0)
+}
+#game-box.shop-mode #coin-stuff{
+    top:13%;
+    left:15%;
+    transform: translate(50%,0%)
+}
+#game-box.shop-mode #streak-stuff{
+    top:10%;
+    right:19%;
+    transform: translate(50%,0%)
+}
+#game-box.shop-mode #shop-stuff{
+    position: absolute;
+    top: 20%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width:100%;
+    height: 100%;
+    padding: 3rem;
+    box-sizing: border-box;
+}
+#slots-bar{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: auto;
+    border: 2px solid black;
+}
+.equip-slot{
+    width: 5rem;
+    height: 5rem;
+    border: 0.5rem solid darkslategray;
+    border-radius: 1rem;
+    background: grey;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+
+}
+/* .equip-slot.filled{
+    border-color: white;
+    background: lightslategray;
+}
+.slot-sell{
+    position: absolute;
+    width: 2rem;
+    height: 1rem;
+    border-radius: 1rem;
+
+} */

@@ -69,6 +69,7 @@ function randomWordPhrase(){
     const punctuationStacks=playerBoss.activeModifiers.filter(modifier=>modifier.id==="morePunctuation").length
     const symbolChance= Math.min(0.75, punctuationStacks*0.25)
 
+    //Punctuation
   let activePunc=[...easyPunctuation]
   if(punctuationStacks>=2){
     activePunc.push(...mediumPunctuation)
@@ -77,7 +78,7 @@ function randomWordPhrase(){
     activePunc.push(...hardPunctuation)
   }
 
-  
+  //Creating a base phrase
   let wordPhrase=[];
     for(let x=0; x<wordCount; x++){
         let word=wordBank[Math.floor(Math.random()*wordBank.length)]
@@ -90,6 +91,7 @@ function randomWordPhrase(){
         wordPhrase.push(word)
       }
       
+    //Boss Modifiers
     if(playerBoss.isBoss){
       //ALL CAPS
       if(playerBoss.hasModifier("allCaps")){
@@ -112,14 +114,12 @@ function randomWordPhrase(){
         return chars.join("")
       })
       }
-
+      //REVERSED
       if(playerBoss.hasModifier("reversed")){
         //for each word, split into an item in an array, reversing and join back.
         wordPhrase=wordPhrase.map(word=> word.split("").reverse().join(""))
       }
     }
-
-
 
 
     const phrase=wordPhrase.join(" ")

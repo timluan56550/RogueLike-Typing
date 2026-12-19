@@ -1,0 +1,120 @@
+/* Modifiers */
+#typing-display.blinking{
+animation: blinking 5s ease-in-out infinite;
+}
+@keyframes blinking{
+    0%, 100%{
+        opacity: 1;
+    }
+    45%,55%{
+        opacity: 0;
+    }
+}
+#typing-display.blurred{
+    filter: blur(3.5px);
+    transition: filter 0.2s ease;
+}
+#typing-display.low-vision .letter{
+    opacity: 0.05;
+    transition: opacity 0.2s ease;
+}
+#typing-display.low-vision .letter.near-vision{
+    opacity: 1;
+}
+.modifier-pill{
+    font-family: "Roboto Mono";
+    font-size: 0.95rem;
+    color: #fd3a3a;
+    background: rgba(255, 60, 60, 0.15);
+    border: 0.1rem solid black;
+    border-radius: 0.7rem;
+    padding: 0.4rem 0.5rem;
+    white-space: nowrap;
+    user-select: none;
+    
+}
+.modifier-pill:hover{
+    border: 0.1rem solid rgba(124, 123, 123, 0.334);
+    background: rgba(255, 60, 60, 0.251);
+
+}
+
+
+
+/* Boss stuff */
+#round-stuff.boss-active #round-label{
+    color: #fd3a3a;
+}
+#damage-timer.boss-timer #damage-progress{
+    stroke: #fd3a3a;
+    transition: stroke 0.3s ease;
+}
+#damage-timer.boss-timer.urgent #damage-progress{
+    stroke: #fd3a3a;
+}
+#damage-timer.boss-timer #damage-count{
+    font-size: 1.5rem;
+    color: #dae3eb;
+}
+#damage-timer.boss-timer.urgent #damage-count{
+    color: #fd3a3a;
+}
+
+#info-display{
+    position: absolute;
+    z-index: 1;
+    top: 15%;
+    left: 39%;
+    transform: translate(-50%,-50%);
+    background: rgb(107, 65, 65);
+    border: 2px solid rgb(0, 0, 0);
+    color:#fd3a3a;
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    font-family: "Roboto Mono";
+    text-align: center;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.235);
+    width: 6rem;
+    word-wrap: break-word;
+}
+#reroll-modifier{
+    position: absolute;
+    top:69%;
+    left: 58%;
+    transform: translate(-50%,-50%);
+    min-width: 12vw;
+    white-space: nowrap;
+    text-align: center;
+    min-height: 1.5rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 0.4rem;
+    font-family: "Roboto Mono";
+    font-size: 1.2rem;
+    color: #000000;
+    background: rgba(255, 255, 255, 0.609);
+    border: 0.1rem solid black;
+    border-radius: 0.7rem;
+    padding: 0.4rem 0.5rem 0.5rem 0.5rem;
+    user-select: none;
+    cursor: pointer;
+
+}
+#reroll-modifier:not(.disabled):hover{
+    border: 0.1rem solid rgba(255, 255, 255, 0.334);
+    background: rgba(142, 142, 142, 0.478);
+
+}
+#reroll-modifier.disabled{
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+#reroll-modifier:active:not(.disabled){
+    /* transform: translate(-50%,-50%) scale(0.95); */
+    transform: translate(-50%,-50%) translateY(3px);
+
+}
+

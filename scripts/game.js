@@ -1,4 +1,4 @@
-let round=0;
+let round=1;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -120,6 +120,11 @@ const bossModifier=[
         effect:()=>{}
     },  
 ]
+function wait(time){
+    return new Promise(
+        done=>setTimeout(done, time)
+    )
+}
 function createCoin(width="1rem", height=width, style={}){
     const coin=document.createElement("span")
     coin.classList.add("coin")
@@ -336,22 +341,6 @@ requestAnimationFrame(this.loop)
 }
     
 }
-
-
-
-function wait(time){
-    return new Promise(
-        done=>setTimeout(done, time)
-    )
-}
-
-
-
-
-
-
-
-
 class coinStuff{
 constructor(){
     this.coins=0;
@@ -452,19 +441,6 @@ constructor(){
 
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 class healthStuff{
     constructor(maxHP=100, tick=5000){
         this.hp=maxHP
@@ -565,16 +541,6 @@ requestAnimationFrame(this.loop)
         this.damageProgressDisplay.style.strokeDashoffset=100;
     }
 }
-
-
-
-
-
-
-
-
-
-
 class endRoundStats{
     constructor(errors, accuracy, wpm, maxStreak, backspaces){
         this.errors=errors;
@@ -755,7 +721,16 @@ async function endRound(stats) {
     streak=0
     maxStreak=0
     updateStreakUI()
-
+    if(round>0 &&round%2===0){
+        shop.rollShop(4)
+        const gameBox=document.getElementById("game-box")
+        const shopElement=document.getElementById("shop-stuff")
+        shopElement.style.display="flex"
+        requestAnimationFrame(()=>{
+            gameBox.classList.add("shop-mode");
+        })
+        return
+    }
     spawnNewPhrase()
 }
 function waitSpaceBar(){
