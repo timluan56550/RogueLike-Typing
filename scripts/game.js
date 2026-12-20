@@ -738,6 +738,7 @@ async function endRound(stats) {
     updateStreakUI()
     if(round>0 &&round%2===0){
         shop.rollShop(4)
+        shop.renderShopSlots()
         const gameBox=document.getElementById("game-box")
         const shopElement=document.getElementById("shop-stuff")
         shopElement.style.display="flex"

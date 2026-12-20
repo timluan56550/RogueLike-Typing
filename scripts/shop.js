@@ -4,6 +4,9 @@ class shopStuff{
         this.upgrades=upgrades
         this.currentOptions=[]
         this.updateSlots()
+        this.slotsBar=document.getElementById("slots-bar")
+        // this.slotHoverCard=document.getElementById("slot-hover-card")
+
     }
 
 // id:
@@ -26,6 +29,32 @@ updateSlots(){
         this.inventory.equipped.pop()
     }
 }
+renderShopSlots(){
+    this.updateSlots()
+    this.slotsBar.innerHTML=""
+    this.inventory.equipped.forEach((entry,index) => {
+    const slotElement=document.createElement("div")
+    slotElement.className="equip-slot";
+    //ms
+    slotElement.style.transitionDelay=index*70+"ms"
+    if(entry.item){
+    slotElement.classList.add("filled")
+
+    //title
+    const titleElement=document.createElement("span")
+    titleElement.className="slot-title"
+    titleElement.textContent=entry.item.title
+    slotElement.appendChild(titleElement)
+    //sell
+    const sell=document.createElement("div")
+    }
+    this.slotsBar.appendChild(slotElement)
+    requestAnimationFrame(()=>{
+slotElement.classList.add("mount")        })
+    
+
+    });
+}
     buyItem(id){
         this.updateSlots()
         const item= this.upgrades.find(upgrade=>upgrade.id===id)
@@ -38,8 +67,9 @@ updateSlots(){
             const emptySlot=this.inventory.equipped.findIndex(slot=>slot.item===null)
             if(emptySlot===-1) return false
             playerCoins.removeCoins(item.cost)
-            this.inventory.equipped[emptySlot].item={ ...this.decodeItem(item), slotIndex: emptySlot
-            }
+            this.inventory.equipped[emptySlot].item={ ...this.decodeItem(item), slotIndex: emptySlot}
+            this.renderShopSlots()
+
             return true
         }
         playerCoins.removeCoins(item.cost)
