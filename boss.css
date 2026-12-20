@@ -118,3 +118,42 @@ gap: 0.4rem;
 
 }
 
+/* Round Stuff */
+
+#round-stuff{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.2rem;
+    font-family: "Roboto Mono";
+    position: absolute;
+    top: 28%;
+    left:50%;
+    transform: translate(-50%, -100%);
+    width:30vw;
+}
+#round-label{
+    font-size: 1.4rem;
+    color: #768082;
+    white-space: nowrap;
+}
+#round-count{
+    font-size: 1.5rem;
+    color: #dae3eb;
+}
+
+#game-box.boss-mode{
+    box-shadow: inset 0 0 15rem rgba(255, 60, 60, 0.35);
+    transition: box-shadow 0.4s ease;
+}
+#round-type{
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.3rem;
+    background: transparent;
+    
+}
+#round-type:empty{
+    display: none;
+}

@@ -58,6 +58,11 @@
     position: relative;
 
 }
+#shop-next{
+    font-size: 1.4rem;
+    color: #65ff8eb0;
+    white-space: nowrap;
+}
 /* .equip-slot.filled{
     border-color: white;
     background: lightslategray;

@@ -189,6 +189,13 @@ class bossStuff{
         }
         return picked
     }
+    updateTypeDisplay(nextRound=round){
+        if(nextRound>0&&((nextRound-1)%2)===1 &&((nextRound-1)%5)!==0){
+            this.typeDisplay.innerHTML='<span id="shop-next">SHOP NEXT</span>'
+        }else{
+            this.typeDisplay.innerHTML=""
+        }
+    }
     hasModifier(id){
         return this.activeModifiers.some(modifier=>modifier.id===id)
     }
@@ -224,6 +231,7 @@ checkRound(currentRound, charCount=60){
         this.timerCount.innerText=""
         this.rerollModifier.style.display="none"
         this.clearModifiers()
+        this.updateTypeDisplay(currentRound)
         return false
     }
     //every 5 rounds
@@ -669,10 +677,14 @@ async function endRound(stats) {
     await wait(500)
     let skip=false;
     let shownCount=0
+
+    const skipHint=document.getElementById("skip-hint")
+    skipHint.style.display="block";
     const isSkip=(e)=>{
         if(e.code==="Space"){
             skip=true;
             playerCoins.setFastMode(true)
+            // skipHint.style.display="none"
         }
     }
 
@@ -713,8 +725,11 @@ async function endRound(stats) {
     }
 
     window.removeEventListener("keydown", isSkip)
-    await waitSpaceBar();
+    skipHint.textContent="(press space to continue)"
 
+    await waitSpaceBar();
+    skipHint.style.display="none"
+    skipHint.textContent="(press space to skip)"
     playerCoins.setFastMode(true)
     popupStack.innerHTML="";
     backspaceCount=0
