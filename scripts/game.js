@@ -1,4 +1,4 @@
-let round=0;
+let round=9;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -221,20 +221,26 @@ applyDamageModifiers(currentRound=round){
     })
     playerHealth.mistypeDamage=Math.round(baseDamage*combinedDamage)
 }
+clearBossMode(){
+    this.isBoss=false;
+    this.activeModifiers=[];
+    this.gameBox.classList.remove("boss-mode")
+    this.roundStuff.classList.remove("boss-active")
+    this.roundLabel.innerText="ROUND"
+    this.typeDisplay.innerText=""
+    this.info.style.display="none"
+    this.info.innerHTML=""
+    this.timerCircle.classList.remove("boss-timer", "urgent")
+    this.timerCount.innerText=""
+    this.rerollModifier.style.display="none"
+    this.clearModifiers()
+}
 checkRound(currentRound, charCount=60){
     this.stop();
     this.isBoss=currentRound>0&&currentRound%5===0
     //remove
     if(!this.isBoss){
-        this.activeModifiers=[];
-        this.gameBox.classList.remove("boss-mode")
-        this.roundStuff.classList.remove("boss-active")
-        this.roundLabel.innerText="ROUND"
-        this.typeDisplay.innerText=""
-        this.timerCircle.classList.remove("boss-timer", "urgent")
-        this.timerCount.innerText=""
-        this.rerollModifier.style.display="none"
-        this.clearModifiers()
+        this.clearBossMode()
         this.updateTypeDisplay(currentRound)
         return false
     }
@@ -743,6 +749,9 @@ async function endRound(stats) {
     maxStreak=0
     updateStreakUI()
     if(round>0 &&round%2===0){
+        if(playerBoss.isBoss){
+            playerBoss.clearBossMode()
+        }
         playerShop.resetReroll()
         playerShop.rollShop(4)
         playerShop.renderShopSlots()
