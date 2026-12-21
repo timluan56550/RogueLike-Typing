@@ -4,7 +4,9 @@
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)
 }
 #game-box.shop-mode #typing-display,
-#game-box.shop-mode #damage-timer{
+#game-box.shop-mode #damage-timer,
+#game-box.shop-mode #shop-next
+{
     display: none;
 }
 #game-box.shop-mode #round-stuff{
@@ -91,3 +93,177 @@
     /* te */
     word-break: break-word;
  }
+ #next-round{
+    position: absolute;
+    bottom:5.5%;
+    right: 1%;
+    transform: translate(-50%,-50%);
+    min-width: 12vw;
+    white-space: nowrap;
+    text-align: center;
+    min-height: 2rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 0.4rem;
+    font-family: "Roboto Mono";
+    font-size: 1.3rem;
+    color: #111111;
+    background: #559b62;
+    border: 0.2rem solid #404245;
+    border-radius: 2rem;
+    padding: 0.4rem 0.5rem 0.5rem 0.5rem;
+    user-select: none;
+    cursor: pointer;
+ }
+ #next-round:hover{
+    border: 0.2rem solid rgb(196, 195, 195);
+    background: #befbc4;
+    transform: translate(-50%,-50%) scale(1.03);
+
+ }
+ #next-round:active{
+    transform: translate(-50%,-50%) translateY(3px);
+
+ }
+/* card stuff */
+#shop-cards{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    gap: 1rem;
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.shop-card{
+    position: relative;
+    width: 13rem;
+    height: 16.5rem;
+    background: #10161b;
+    border: 0.2rem outset #3a4a54;
+    border-radius: 0.8rem;
+    padding: 1.5rem 0.7rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: "Roboto Mono";
+    color: #e6eef5;
+    flex-shrink: 0;
+    /* box-sizing: border-box; */
+}
+.card-title{
+    position: absolute;
+    top:-5%;
+    background: #1a242c;
+    border: 0.15rem solid #536773;
+    font-size: 1rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.8rem;
+    white-space: nowrap;
+}
+.card-rarity{
+    font-size: 0.8rem;
+    border: 0.1rem solid #536773;
+    background: #1a242c;
+    border-radius: 10rem;
+    padding: 0.1rem 0.6rem;
+}
+.card-image{
+    width: 100%;
+    height: 6rem;
+    background: #090d10;
+    border: 0.1rem solid #1a242c;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.card-headers{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: left;
+    gap: 0.2rem;
+    width: 100%;
+}
+.card-trigger{
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    padding: 0.12rem 0.5rem;
+    background: #1a242c;
+    border:0.1rem solid #536773;
+    border-radius: 0.3rem;
+    color: #e6eef5;
+}
+.card-lines{
+width: 100%;
+overflow-y: auto;
+background: #090d10;
+border: 0.1rem solid #1a242c;
+border-radius: 0.4rem;
+padding: 0.3rem 0.5rem;
+display: flex;
+flex-direction: column;
+gap: 0.25rem;
+}
+.card-line{
+font-size: 0.8rem;
+line-height: 1.4;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.3rem;
+}
+.card-line-trigger{
+    font-size: 0.5rem;
+    text-transform: uppercase;
+    padding: 0.1rem 0.4rem;
+    background: #1a242c;
+    border: 0.1rem solid #536773;
+    border-radius: 0.25rem;
+    color: #e6eef5;
+}
+.card-action{
+    position: absolute;
+    bottom:-28%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    min-width: 6rem;
+    white-space: nowrap;
+    text-align: center;
+    min-height: 1.5rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 0.4rem;
+    font-family: "Roboto Mono";
+    font-size: 1.2rem;
+    color: #e9fff0;
+    background: #1a242c;
+    border: 0.1rem solid #295b37a0;
+    border-radius: 0.7rem;
+    padding: 0.4rem 0.5rem 0.5rem 0.5rem;
+    user-select: none;
+    cursor: pointer;
+}
+.card-action:hover{
+    border: 0.1rem solid #65ff8e;
+    background: #334350;
+
+}
+.card-action:active{
+    transform: translate(-50%, -50%) translateY(2px);
+}
+
+.card-line.tone-good{
+    color: #5cf28e;
+}
+/* .card-line.tone-neutral{
+} */
+.card-line.tone-bad{
+        color:#ff6b6b;
+
+}

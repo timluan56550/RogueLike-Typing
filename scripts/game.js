@@ -377,12 +377,12 @@ constructor(){
         }
         return 2
     }
-    removeCoins(amount, taxes=false){
+    removeCoins(amount, show=true){
         if(amount<=0|| this.coins<=0) return 0;
         const lost =Math.min(this.coins, amount)
         this.coins-=lost
         this.updateUI();
-        if (taxes && lost>0){
+        if (show && lost>0){
             const popup=document.createElement("div")
             popup.className="coin-stack-popup taxes"
             const number=document.createElement("span")
@@ -737,8 +737,9 @@ async function endRound(stats) {
     maxStreak=0
     updateStreakUI()
     if(round>0 &&round%2===0){
-        shop.rollShop(4)
-        shop.renderShopSlots()
+        playerShop.rollShop(4)
+        playerShop.renderShopSlots()
+        playerShop.renderShopCards()
         const gameBox=document.getElementById("game-box")
         const shopElement=document.getElementById("shop-stuff")
         shopElement.style.display="flex"

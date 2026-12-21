@@ -5,6 +5,10 @@ class shopStuff{
         this.currentOptions=[]
         this.updateSlots()
         this.slotsBar=document.getElementById("slots-bar")
+        this.nextRoundButton=document.getElementById("next-round")
+        this.nextRoundButton.addEventListener("click",()=>{
+            this.exitShop()
+        })
         // this.slotHoverCard=document.getElementById("slot-hover-card")
 
     }
@@ -21,6 +25,8 @@ class shopStuff{
 // triggers:
 // lines:
 // raw:
+
+
 updateSlots(){
     while (this.inventory.equipped.length<this.inventory.maxSlots){
         this.inventory.equipped.push({item: null})
@@ -55,7 +61,14 @@ slotElement.classList.add("mount")        })
 
     });
 }
-    buyItem(id){
+exitShop(){
+    const gameBox=document.getElementById("game-box")
+    const shopElement=document.getElementById("shop-stuff")
+    gameBox.classList.remove("shop-mode")
+    shopElement.style.display="none"
+    spawnNewPhrase()
+}
+buyItem(id){
         this.updateSlots()
         const item= this.upgrades.find(upgrade=>upgrade.id===id)
         if(!item)return false;
@@ -76,7 +89,8 @@ slotElement.classList.add("mount")        })
         item.effect(this.inventory)
         return true
     }
-    sellItem(slotIndex, bonusCoins=0){
+
+sellItem(slotIndex, bonusCoins=0){
         this.updateSlots()
         const slot= this.inventory.equipped[slotIndex]
         if(!slot) return false
@@ -86,8 +100,107 @@ slotElement.classList.add("mount")        })
 
         playerCoins.queueCoins(total)
         slot.item=null
+        this.renderShopSlots()
         return true
 
+    }
+createCard(item,{showAction, onBuy}={}){
+    const card=document.createElement("div")
+    card.className=`shop-card ${item.rarity}`;
+    
+    //title
+    const titleElement=document.createElement("div")
+    titleElement.className="card-title"
+    titleElement.textContent=item.title
+    card.appendChild(titleElement)
+
+    //rarity
+    const rarityElement=document.createElement("div")
+    rarityElement.className="card-rarity"
+    rarityElement.textContent=item.rarity.toUpperCase()
+    card.appendChild(rarityElement)
+
+    //image
+    const imageElement=document.createElement("div")
+    imageElement.className="card-image"
+
+    card.appendChild(imageElement)
+    //headers
+    // lineIndex: null,
+    //eventName: str,
+    // appliesToAllLines: true,
+    // raw: tag
+    const headerBox=document.createElement("div")
+    headerBox.className="card-headers"
+    const tags=[]
+    //put in all the names for the headers
+    if(item.oneOf){
+        tags.push("ONE OF")
+    }
+    for (const trigger of item.triggers){
+        if(trigger.appliesToAllLines&&!tags.includes(trigger.eventName)){
+            tags.push(trigger.eventName)
+        }
+    }
+    //for each tag (trigger)
+    for(const tag of tags){
+        const pill=document.createElement("span")
+        pill.className="card-trigger"
+        pill.textContent=tag
+        headerBox.appendChild(pill)
+    }
+    if(tags.length>0){
+        card.appendChild(headerBox)
+    }
+
+
+    //lines
+    const linesBox=document.createElement("div")
+    linesBox.className="card-lines"
+    //for each line
+    for (const line of item.lines){
+        const lineElement=document.createElement("div")
+        lineElement.className=`card-line tone-${line.toneName}`
+
+        if(line.triggers>0){
+            for (const name of line.triggers){
+        const pill=document.createElement("span")
+        pill.className="card-line-trigger"
+        pill.textContent=name
+        lineElement.appendChild(pill)            
+    }
+        }
+        const textSpan=document.createElement("span")
+    textSpan.textContent=`• ${line.text}`
+    lineElement.appendChild(textSpan)
+    linesBox.appendChild(lineElement)
+    }
+    card.appendChild(linesBox)
+    //action
+
+    if(showAction){
+        const actionButton=document.createElement("div")
+    actionButton.className="card-action"
+    const labelSpan=document.createElement("span")
+
+    labelSpan.textContent=item.isFood?`EAT ${item.cost}`:`BUY ${item.cost}`
+    const coinIcon=createCoin("0.7rem")
+    actionButton.append(labelSpan,coinIcon)
+    actionButton.addEventListener("click",()=>{
+        onBuy(item)
+    })
+    card.appendChild(actionButton)
+}
+    return card
+}
+    renderShopCards(){
+        const cardsBox=document.getElementById("shop-cards");
+        cardsBox.innerHTML=""
+        this.currentOptions.forEach((item, index)=>{
+            const card=this.createCard(item,{showAction:true,onBuy:()=>{}})
+            cardsBox.appendChild(card)
+
+        })
     }
     rollShop(count=4, allowDuplicates=false, weights=null){
         this.updateSlots()
@@ -235,7 +348,7 @@ const inventory={
 
 
 
-const shop=new shopStuff(inventory, shopUpgrades)
+const playerShop=new shopStuff(inventory, shopUpgrades)
 //tests
 
 // // window.addEventListener("click",()=>{
