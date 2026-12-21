@@ -1,4 +1,4 @@
-let round=1;
+let round=0;
 let currentTarget=null;
 let streak=0
 let maxStreak=0
@@ -189,12 +189,16 @@ class bossStuff{
         }
         return picked
     }
-    updateTypeDisplay(nextRound=round){
-        if(nextRound>0&&((nextRound-1)%2)===1 &&((nextRound-1)%5)!==0){
-            this.typeDisplay.innerHTML='<span id="shop-next">SHOP NEXT</span>'
-        }else{
-            this.typeDisplay.innerHTML=""
-        }
+    updateTypeDisplay(current=round){
+      if(current<=0||current%5===0){
+        this.typeDisplay.innerHTML=""
+        return;
+      }
+      if(current%2===0){
+        this.typeDisplay.innerHTML='<span id="shop-next">SHOP NEXT</span>'
+      }else{
+        this.typeDisplay.innerHTML=""
+      }
     }
     hasModifier(id){
         return this.activeModifiers.some(modifier=>modifier.id===id)
@@ -739,6 +743,7 @@ async function endRound(stats) {
     maxStreak=0
     updateStreakUI()
     if(round>0 &&round%2===0){
+        playerShop.resetReroll()
         playerShop.rollShop(4)
         playerShop.renderShopSlots()
         playerShop.renderShopCards()

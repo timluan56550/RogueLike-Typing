@@ -75,7 +75,7 @@
     white-space: nowrap;
 }
 .equip-slot.filled{
-    border-color: white;
+    border-color: rgb(206, 206, 206);
     background: lightslategray;
 }
     /*
@@ -304,6 +304,13 @@ gap: 0.4rem;
     user-select: none;
     cursor: pointer;
 }
+
+.card-action.disabled{
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+
 .card-lines-scroll{
     box-sizing: border-box;
     width: 100%;
@@ -314,12 +321,12 @@ gap: 0.4rem;
     flex-direction: column;
 }
 
-.card-action:hover{
+.card-action:not(.disabled):hover{
     border: 0.1rem solid #65ff8e;
     background: #334350;
 
 }
-.card-action:active{
+.card-action:not(.disabled):active{
     transform: translate(-50%, -50%) translateY(2px);
 }
 
@@ -410,4 +417,40 @@ gap: 0.4rem;
     /* transform: translate(-50%,-50%) scale(0.95); */
     transform: translate(-50%,-50%) translateY(3px);
 
+}
+.equip-slot.filled{ 
+    position: relative;
+    
+}
+.equip-slot.filled:hover{
+    background: #171e24;
+    border-color: gray;
+}
+.equip-slot.filled:hover .slot-sell-button{
+opacity: 1;
+pointer-events: auto;}
+
+.slot-sell-button{
+   position: absolute;
+   left: 50%;
+   top: 50%;
+   transform: translate(-50%,-50%);
+display: inline-flex;
+align-items: center;
+gap: 0.2rem;
+    font-family: "Roboto Mono";
+    font-size: 0.7rem;
+    color: #e9fff0;
+    background: #1a242c;
+    border: 0.1rem solid rgb(247, 71, 71);
+    border-radius: 2rem;
+    padding: 0.5rem 0.7rem;
+    cursor: pointer;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+.slot-sell-button:hover{
+    background: #ea5858;
 }

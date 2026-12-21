@@ -9,6 +9,7 @@ class shopStuff{
         this.nextRoundButton.addEventListener("click",()=>{
             this.exitShop()
         })
+        this.baseRerollCost=10
         this.rerollCost=10
         this.rerollShopButton = document.getElementById("reroll-shop")
         this.rerollShopButton.addEventListener("click", ()=>{
@@ -37,7 +38,12 @@ class shopStuff{
 // triggers:
 // lines:
 // raw:
+hideHoverCard(){
 
+}
+showHoverCard(){
+    
+}
 updateReroll(){
     const able=playerCoins.coins>=this.rerollCost
         this.rerollShopButton.classList.toggle("disabled", !able)
@@ -51,14 +57,18 @@ updateSlots(){
         this.inventory.equipped.pop()
     }
 }
-renderShopSlots(){
+resetReroll(){
+    this.rerollCost=this.baseRerollCost
+    this.updateReroll()
+}
+renderShopSlots(transform=true){
     this.updateSlots()
     this.slotsBar.innerHTML=""
     this.inventory.equipped.forEach((entry,index) => {
     const slotElement=document.createElement("div")
     slotElement.className="equip-slot";
     //ms
-    slotElement.style.transitionDelay=index*70+"ms"
+    
     if(entry.item){
     slotElement.classList.add("filled")
 
@@ -68,14 +78,28 @@ renderShopSlots(){
     titleElement.textContent=entry.item.title
     slotElement.appendChild(titleElement)
     //sell
-    const sell=document.createElement("div")
+    const sellButton=document.createElement("span")
+    sellButton.className="slot-sell-button"
+
+    const sellAmount=Math.floor(entry.item.cost/2)
+    sellButton.append(`SELL +${sellAmount}`,createCoin("0.8rem"))
+    sellButton.addEventListener("click",(e)=>{
+        e.stopPropagation()
+        this.sellItem(index,0)
+    })
+    slotElement.appendChild(sellButton)
     }
     this.slotsBar.appendChild(slotElement)
+    if(transform){
+        slotElement.style.transitionDelay=index*70+"ms"
     requestAnimationFrame(()=>{
 slotElement.classList.add("mount")        })
-    
+    }else{
+        slotElement.classList.add("mount")  
 
+    }
     });
+
 }
 exitShop(){
     const gameBox=document.getElementById("game-box")
@@ -97,12 +121,17 @@ buyItem(id){
             if(emptySlot===-1) return false
             playerCoins.removeCoins(item.cost)
             this.inventory.equipped[emptySlot].item={ ...this.decodeItem(item), slotIndex: emptySlot}
-            this.renderShopSlots()
+            this.renderShopSlots(false)
 
-            return true
-        }
+        }else{
         playerCoins.removeCoins(item.cost)
         item.effect(this.inventory)
+        }
+        const remove=this.currentOptions.findIndex(option=>option.id===id)
+        if(remove!==-1){
+        this.currentOptions.splice(remove,1)
+        }
+        this.renderShopCards(false)
         return true
     }
 
@@ -116,7 +145,7 @@ sellItem(slotIndex, bonusCoins=0){
 
         playerCoins.queueCoins(total)
         slot.item=null
-        this.renderShopSlots()
+        this.renderShopSlots(false)
         return true
 
     }
@@ -242,6 +271,8 @@ createCard(item,{showAction, onBuy}={}){
     if(showAction){
         const actionButton=document.createElement("div")
     actionButton.className="card-action"
+    const able=playerCoins.coins>=item.cost
+    actionButton.classList.toggle("disabled",!able)
     const labelSpan=document.createElement("span")
 
     labelSpan.textContent=item.isFood?`EAT ${item.cost}`:`BUY ${item.cost}`
@@ -254,18 +285,24 @@ createCard(item,{showAction, onBuy}={}){
 }
     return card
 }
-    renderShopCards(){
+    renderShopCards(transform=true){
         const cardsBox=document.getElementById("shop-cards");
         cardsBox.innerHTML=""
         this.currentOptions.forEach((item, index)=>{
             const card=this.createCard(item,{showAction:true,onBuy:()=>{
-                this.buyItem(item,index)
+                this.buyItem(item.id)
             }})
+            if(transform){
             card.style.transitionDelay=index*200+"ms"
             cardsBox.appendChild(card)
         requestAnimationFrame(()=>{
             card.classList.add("mount")        
         })
+    }else{
+                card.classList.add("mount")        
+            cardsBox.appendChild(card)
+
+    }
     
 
     });
