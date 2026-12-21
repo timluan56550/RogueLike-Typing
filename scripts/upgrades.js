@@ -126,7 +126,7 @@ const shopUpgrades=[
     { id:"garlictoast",title:"Garlic Toast", type: "food", rarity: "rare", cost:50,
         effect: ()=>{},
         header:[],
-        lines:["<+1.25 tick time"]},
+        lines:["<+1.2x tick time"]},
     { id:"goldtooth",title:"Gold Tooth", type: "equipment", rarity: "common", cost:20,
         effect: ()=>{},
         header:["0equipped","1onRoundComplete"],

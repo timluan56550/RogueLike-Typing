@@ -9,6 +9,18 @@ class shopStuff{
         this.nextRoundButton.addEventListener("click",()=>{
             this.exitShop()
         })
+        this.rerollCost=10
+        this.rerollShopButton = document.getElementById("reroll-shop")
+        this.rerollShopButton.addEventListener("click", ()=>{
+            if(playerCoins.coins<this.rerollCost)return
+            playerCoins.removeCoins(this.rerollCost)
+            this.rerollCost*=2
+            this.rollShop(4)
+            this.renderShopCards()
+
+            this.updateReroll()
+        })
+        this.updateReroll()
         // this.slotHoverCard=document.getElementById("slot-hover-card")
 
     }
@@ -26,7 +38,11 @@ class shopStuff{
 // lines:
 // raw:
 
-
+updateReroll(){
+    const able=playerCoins.coins>=this.rerollCost
+        this.rerollShopButton.classList.toggle("disabled", !able)
+        this.rerollShopButton.replaceChildren("REROLL "+this.rerollCost, createCoin("1rem"))
+}
 updateSlots(){
     while (this.inventory.equipped.length<this.inventory.maxSlots){
         this.inventory.equipped.push({item: null})
@@ -134,15 +150,24 @@ createCard(item,{showAction, onBuy}={}){
     headerBox.className="card-headers"
     const tags=[]
     //put in all the names for the headers
+    const rawHeader=item.raw?.header||[]
+    const triggerAllLines=item.triggers.some(trigger=>trigger.appliesToAllLines&&trigger.eventName==="equipped")
+    if(!item.isFood&&(rawHeader.length===0||triggerAllLines)){
+        tags.push("EQUIPPED")
+    }
+    if(item.isFood){
+        tags.push("ON EATEN")
+    }
     if(item.oneOf){
         tags.push("ONE OF")
     }
+    console.log(item.raw.header)
+    
     for (const trigger of item.triggers){
-        if(trigger.appliesToAllLines&&!tags.includes(trigger.eventName)){
+        if(trigger.appliesToAllLines&&trigger.eventName!=="equipped"&&!tags.includes(trigger.eventName)){
             tags.push(trigger.eventName)
         }
     }
-    //for each tag (trigger)
     for(const tag of tags){
         const pill=document.createElement("span")
         pill.className="card-trigger"
@@ -153,29 +178,65 @@ createCard(item,{showAction, onBuy}={}){
         card.appendChild(headerBox)
     }
 
-
-    //lines
-    const linesBox=document.createElement("div")
-    linesBox.className="card-lines"
-    //for each line
-    for (const line of item.lines){
-        const lineElement=document.createElement("div")
+    const lines =item.lines
+    const hasPerLineHeaders=lines.some(line=>line.triggers.length>0)
+    const separateBlocks=item.oneOf||hasPerLineHeaders
+    
+    //lines and the header (fix)
+    //makes it a function so i can use many times
+    const makeLineContent=(line)=>{
+    const lineElement=document.createElement("div")
         lineElement.className=`card-line tone-${line.toneName}`
-
-        if(line.triggers>0){
-            for (const name of line.triggers){
-        const pill=document.createElement("span")
-        pill.className="card-line-trigger"
-        pill.textContent=name
-        lineElement.appendChild(pill)            
-    }
-        }
-        const textSpan=document.createElement("span")
+        
+        // const pill=document.createElement("span")
+        // pill.className="card-line-trigger"
+        // pill.textContent=name
+        // lineElement.appendChild(pill)            
+        
+ const textSpan=document.createElement("span")
     textSpan.textContent=`• ${line.text}`
     lineElement.appendChild(textSpan)
-    linesBox.appendChild(lineElement)
+    return lineElement
     }
-    card.appendChild(linesBox)
+    const makeLineTrigger=(line)=>{
+        if(line.triggers.length===0) return null
+        const all=document.createElement("span")
+        all.className="card-line-trigger"
+        all.textContent=line.triggers.join(" • ")
+        return all
+    }
+
+    const scrollBox=document.createElement("div")
+    scrollBox.className="card-lines-scroll"
+    if(separateBlocks){
+        const separateBox=document.createElement("div")
+        separateBox.className=item.oneOf?"card-lines-list oneof":"card-lines-list"
+        for (const line of lines){
+            const box=document.createElement("div")
+            box.className="card-line-box"
+            const all=makeLineTrigger(line)
+                if(all){
+                    box.classList.add("has-header")
+                    box.appendChild(all)
+                }
+            box.appendChild(makeLineContent(line))
+            separateBox.appendChild(box)
+        }
+        scrollBox.appendChild(separateBox)
+    }else{
+        const combinedBox=document.createElement("div")
+        combinedBox.className="card-lines"
+    for (const line of item.lines){
+       combinedBox.appendChild(makeLineContent(line))
+    }
+    scrollBox.appendChild(combinedBox)
+
+    }
+    card.appendChild(scrollBox)
+
+    
+
+
     //action
 
     if(showAction){
@@ -197,10 +258,18 @@ createCard(item,{showAction, onBuy}={}){
         const cardsBox=document.getElementById("shop-cards");
         cardsBox.innerHTML=""
         this.currentOptions.forEach((item, index)=>{
-            const card=this.createCard(item,{showAction:true,onBuy:()=>{}})
+            const card=this.createCard(item,{showAction:true,onBuy:()=>{
+                this.buyItem(item,index)
+            }})
+            card.style.transitionDelay=index*200+"ms"
             cardsBox.appendChild(card)
-
+        requestAnimationFrame(()=>{
+            card.classList.add("mount")        
         })
+    
+
+    });
+
     }
     rollShop(count=4, allowDuplicates=false, weights=null){
         this.updateSlots()

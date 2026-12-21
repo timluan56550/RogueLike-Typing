@@ -96,7 +96,7 @@
  #next-round{
     position: absolute;
     bottom:5.5%;
-    right: 1%;
+    right: 12%;
     transform: translate(-50%,-50%);
     min-width: 12vw;
     white-space: nowrap;
@@ -153,7 +153,17 @@ gap: 0.4rem;
     font-family: "Roboto Mono";
     color: #e6eef5;
     flex-shrink: 0;
-    /* box-sizing: border-box; */
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translatey(30rem);
+    transition: opacity 0.5s ease,
+     transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+     border-color 0.3s ease,
+     background-color 0.3s ease;
+}
+.shop-card.mount{
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
 }
 .card-title{
     position: absolute;
@@ -174,7 +184,7 @@ gap: 0.4rem;
 }
 .card-image{
     width: 100%;
-    height: 6rem;
+    height: 5rem;
     background: #090d10;
     border: 0.1rem solid #1a242c;
     border-radius: 0.5rem;
@@ -199,32 +209,77 @@ gap: 0.4rem;
     color: #e6eef5;
 }
 .card-lines{
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    background: #090d10;
+    border: 0.1rem solid #1a242c;
+    border-radius: 0.4rem;
+    padding: 0.3rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.card-lines-list{
+box-sizing: border-box;
 width: 100%;
-overflow-y: auto;
-background: #090d10;
-border: 0.1rem solid #1a242c;
-border-radius: 0.4rem;
-padding: 0.3rem 0.5rem;
+min-width: 0;
 display: flex;
 flex-direction: column;
-gap: 0.25rem;
+gap: 0.55rem;
+}
+.card-line-box.has-header:first-child{
+    margin-top: 0.4rem;
+
+}
+.card-lines.oneof,
+.card-lines-oneof{
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    overflow-y: auto;
+}
+.card-line-box{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    background: #090d10;
+    border: 0.1rem solid #1a242c;
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.5rem;
+}
+.card-line-box.has-header{
+    padding-top: 0.65rem;
+    border-color: #2b3c47;
 }
 .card-line{
-font-size: 0.8rem;
-line-height: 1.4;
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 0.3rem;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+}
+.card-line > span:last-child{
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 .card-line-trigger{
+    position: absolute;
+    top: -15%;
+    left: 5%;
+line-height: 1;
     font-size: 0.5rem;
     text-transform: uppercase;
-    padding: 0.1rem 0.4rem;
+    padding: 0.15rem 0.4rem;
     background: #1a242c;
     border: 0.1rem solid #536773;
     border-radius: 0.25rem;
     color: #e6eef5;
+    white-space: nowrap;
 }
 .card-action{
     position: absolute;
@@ -249,6 +304,16 @@ gap: 0.4rem;
     user-select: none;
     cursor: pointer;
 }
+.card-lines-scroll{
+    box-sizing: border-box;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: 0rem;
+    display: flex;
+    flex-direction: column;
+}
+
 .card-action:hover{
     border: 0.1rem solid #65ff8e;
     background: #334350;
@@ -265,5 +330,84 @@ gap: 0.4rem;
 } */
 .card-line.tone-bad{
         color:#ff6b6b;
+
+}
+.shop-card.common{
+    background: linear-gradient(180deg, rgba(154, 165, 177, 0.12) 0%, #10161b 60%);
+}
+/* uncommon */
+.shop-card.uncommon{
+    border: 0.2rem outset #368658;
+    background: linear-gradient(180deg, rgba(74, 222, 128, 0.12) 0%, #10161b 60%);
+}
+.shop-card.uncommon .card-title,
+.shop-card.uncommon .card-rarity{
+    border-color: #7cf8aa;
+    color: #4ade80;
+}
+/* rare */
+.shop-card.rare{
+    border: 0.2rem outset #2b6cb0;
+background: linear-gradient(180deg, rgba(96, 165, 250, 0.14) 10%, #10161b 60%);}
+.shop-card.rare .card-title,
+.shop-card.rare .card-rarity{
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+.shop-card.mythic{
+    border: 0.2rem outset #805ad5;
+background: linear-gradient(180deg, rgba(192, 132, 252, 0.15) 30%, #10161b 80%);}
+.shop-card.mythic .card-title,
+.shop-card.mythic .card-rarity{
+    border-color: #c084fc;
+    color: #c084fc;
+}
+.shop-card.legendary{
+    border: 0.2rem outset #eab308;
+background: linear-gradient(180deg, rgba(250, 204, 21, 0.2) 50%, #10161b 100%);}
+.shop-card.legendary .card-title,
+.shop-card.legendary .card-rarity{
+    border-color: #facc15;
+    color: #facc15;
+}
+#reroll-shop{
+
+    position: absolute;
+    bottom:5.5%;
+    left: 25%;
+    transform: translate(-50%,-50%);
+    min-width: 12vw;
+    white-space: nowrap;
+    text-align: center;
+    min-height: 2rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 0.4rem;
+    font-family: "Roboto Mono";
+    font-size: 1.3rem;
+    color: #111111;
+    background: #9e9553;
+    border: 0.2rem solid #404245;
+    border-radius: 2rem;
+    padding: 0.4rem 0.5rem 0.5rem 0.5rem;
+    user-select: none;
+    cursor: pointer;
+
+}
+#reroll-shop:not(.disabled):hover{
+     border: 0.2rem solid rgb(196, 195, 195);
+    background: #befbc4;
+    transform: translate(-50%,-50%) scale(1.03);
+
+}
+#reroll-shop.disabled{
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+#reroll-shop:active:not(.disabled){
+    /* transform: translate(-50%,-50%) scale(0.95); */
+    transform: translate(-50%,-50%) translateY(3px);
 
 }

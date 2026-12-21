@@ -351,7 +351,7 @@ requestAnimationFrame(this.loop)
 }
 class coinStuff{
 constructor(){
-    this.coins=0;
+    this.coins=10000;
     this.queue=[]
     this.isProcess=false;
     this.fastMode=false
@@ -365,6 +365,8 @@ constructor(){
     updateUI(){
         this.countDisplay.innerText=this.coins;
         window.playerBoss?.updateRerollModifier()
+        window.playerShop?.updateReroll()
+
     }
     calcWordCoins(streak){
         if (streak<5) return 0;
@@ -814,7 +816,7 @@ function updateStreakUI(){
         container.classList.add("flame-2")
     } else if (streak>=5){
         container.classList.add("flame-1")
-    }
+    } 
 }
 function updateRoundUI(){
     const countDisplay=document.getElementById("round-count");
